@@ -56,6 +56,12 @@ Plugins/WorldGen/
 5. `Saved/WorldGen/Height_<Seed>.r16`을 Landscape 모드 → Import from File로 불러오기
 6. 테스트: Tools → Session Frontend → Automation → `WorldGen`
 
+## 공부 노트
+
+마일스톤마다 `docs/study/`에 "왜 이렇게 설계했는지"와 관련 언리얼 개념, 직접 해볼 과제를 정리합니다.
+
+- [M1: 프로젝트 뼈대](docs/study/M1.md)
+
 ## Git LFS
 
 `.uasset`, `.umap` 등 바이너리는 Git LFS로 관리합니다. 처음 클론 후 `git lfs install`을 한 번 실행하세요. GitHub 무료 LFS 용량은 1GB라서, 큰 메가스캔 에셋은 저장소에 넣지 않는 것을 권장합니다.
