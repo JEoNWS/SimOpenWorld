@@ -1,0 +1,28 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "WorldGen",
+	"Description": "Seed-driven procedural world generation (terrain, biomes, scatter, roads) built on the PCG framework. Generated in the editor and saved with the level.",
+	"Category": "World",
+	"CreatedBy": "JEoNWS",
+	"CanContainContent": true,
+	"Modules": [
+		{
+			"Name": "WorldGen",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "WorldGenEditor",
+			"Type": "Editor",
+			"LoadingPhase": "PostEngineInit"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "PCG",
+			"Enabled": true
+		}
+	]
+}
