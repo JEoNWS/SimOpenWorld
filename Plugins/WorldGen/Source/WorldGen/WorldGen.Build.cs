@@ -9,6 +9,6 @@ public class WorldGen : ModuleRules
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine" });
 
 		// M4 (scatter) adds custom PCG nodes; keep the dependency from day one.
-		PrivateDependencyModuleNames.AddRange(new string[] { "PCG" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "PCG", "ImageCore" });
 	}
 }
