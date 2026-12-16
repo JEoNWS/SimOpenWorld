@@ -28,29 +28,73 @@ FVector2f FWorldGenNoise::Gradient(int32 HashValue)
 
 float FWorldGenNoise::Perlin(float X, float Y) const
 {
-	// TODO(우석) #1
-	// 1. Lattice cell: X0 = floor(X), Y0 = floor(Y). Local position: Fx = X - X0, Fy = Y - Y0.
-	// 2. For each of the 4 corners (0,0) (1,0) (0,1) (1,1):
-	//      gradient = Gradient(Hash(X0 + cx, Y0 + cy))
-	//      dot = gradient . (Fx - cx, Fy - cy)
-	// 3. Blend the 4 dots with U = Fade(Fx), V = Fade(Fy): lerp in X, then in Y.
-	return 0.f;
+	// 가장 기울기가 길 때 (법선 : 루트2 / 2 이기 떄문에 0.7정도)
+	
+	float X0 = floor(X);
+	float Y0 = floor(Y);
+	
+	float FX = X - X0;
+	float FY = Y - Y0;
+	
+	FVector2f gradientUL = Gradient(Hash(X0 + 0, Y0 + 0));
+	float dotUL = gradientUL.Dot(FVector2f(FX - 0, FY - 0));
+	FVector2f gradientUR = Gradient(Hash(X0 + 1, Y0 + 0));
+	float dotUR = gradientUR.Dot(FVector2f(FX - 1, FY - 0));
+	FVector2f gradientDL = Gradient(Hash(X0 + 0, Y0 + 1));
+	float dotDL = gradientDL.Dot(FVector2f(FX - 0, FY - 1));
+	FVector2f gradientDR = Gradient(Hash(X0 + 1, Y0 + 1));
+	float dotDR = gradientDR.Dot(FVector2f(FX - 1, FY - 1));
+
+	float u = Fade(FX);
+	float v = Fade(FY);
+	
+	float top = FMath::Lerp(dotUL, dotUR, u);
+	float bottom = FMath::Lerp(dotDL, dotDR, u);
+	float noise = FMath::Lerp(top, bottom, v);
+	
+	return noise;
 }
 
 float FWorldGenNoise::FBm(float X, float Y, const FWorldGenFBmParams& Params) const
 {
-	// TODO(우석) #2
-	return 0.f;
+	// Octaves 가 줄어들면 맨들맨들, Gain이 커지면 높이 차이가 커짐(노이즈의 영향이 커짐)
+	
+	float frequency = 1.0f;
+	float amplitude = 1.0f;
+	float sum = 0.0f;
+	float amplitudeSum = 0.0f;
+	
+	for (int i = 0; i < Params.Octaves; i++)
+	{
+		sum += Perlin(X * frequency, Y * frequency) * amplitude;
+		amplitudeSum += amplitude;
+		frequency *= Params.Lacunarity;
+		amplitude *= Params.Gain;
+	}
+	
+	return sum / amplitudeSum;
 }
 
 float FWorldGenNoise::Ridged(float X, float Y, const FWorldGenFBmParams& Params) const
 {
-	// TODO(우석) #3
-	return 0.f;
+	float frequency = 1.0f;
+	float amplitude = 1.0f;
+	float sum = 0.0f;
+	float amplitudeSum = 0.0f;
+	
+	for (int i = 0; i < Params.Octaves; i++)
+	{
+		sum += FMath::Pow(1 - FMath::Abs(Perlin(X * frequency, Y * frequency)), 2) * amplitude;
+		amplitudeSum += amplitude;
+		frequency *= Params.Lacunarity;
+		amplitude *= Params.Gain;
+	}
+	
+	return sum / amplitudeSum;
 }
 
 void FWorldGenNoise::Warp(float& X, float& Y, float Strength, const FWorldGenFBmParams& Params) const
 {
-	// TODO(우석) #4
-	// Hint: sample FBm at (X + 5.2, Y + 1.3) and (X + 1.7, Y + 9.2) so the two offsets are unrelated.
+	X = X + Strength * FBm(X + 5.2, Y + 1.3, Params);
+	Y = Y + Strength * FBm(X + 1.7, Y + 9.2, Params);
 }
