@@ -165,6 +165,16 @@ bool FWorldGenNoiseWarpTest::RunTest(const FString& Parameters)
 		Moved += Move > 0.05f ? 1 : 0;
 	}
 
+	// Both offsets must be sampled at the ORIGINAL position. Updating X first and then using it for Y
+	// couples the two axes and skews the warp diagonally.
+	{
+		const float OX = 4.4f, OY = 2.2f, S = 1.5f;
+		float WX = OX, WY = OY;
+		Noise.Warp(WX, WY, S, Params);
+		TestNearlyEqual(TEXT("Warp X uses FBm at the original (X + 5.2, Y + 1.3)"), WX, OX + S * Noise.FBm(OX + 5.2f, OY + 1.3f, Params), 1e-5f);
+		TestNearlyEqual(TEXT("Warp Y uses FBm at the original (X + 1.7, Y + 9.2)"), WY, OY + S * Noise.FBm(OX + 1.7f, OY + 9.2f, Params), 1e-5f);
+	}
+
 	TestTrue(TEXT("Strength 2 moves most points"), Moved > 1000);
 	TestTrue(TEXT("Move is bounded by about Strength * sqrt(2)"), MaxMove <= 2.f * 1.4143f);
 	return true;

@@ -55,6 +55,13 @@ bool FWorldGenTerrainTest::RunTest(const FString& Parameters)
 	FWorldGenHeightfield D;
 	FWorldGenTerrain::Generate(Soft, 1337, N, Spacing, D);
 	TestFalse(TEXT("RidgedBlend / Warp change the result"), A.Heights == D.Heights);
+
+	// The octave settings in the data asset must reach the noise.
+	FWorldGenTerrainSettings FewOctaves = Settings;
+	FewOctaves.Octaves = 2;
+	FWorldGenHeightfield E;
+	FWorldGenTerrain::Generate(FewOctaves, 1337, N, Spacing, E);
+	TestFalse(TEXT("Settings.Octaves changes the result (Octaves/Lacunarity/Gain are passed to the noise)"), A.Heights == E.Heights);
 	return true;
 }
 

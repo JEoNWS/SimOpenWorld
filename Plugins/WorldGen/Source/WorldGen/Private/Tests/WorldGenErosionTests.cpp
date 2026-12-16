@@ -50,6 +50,7 @@ bool FWorldGenThermalTest::RunTest(const FString& Parameters)
 	}
 	AddInfo(FString::Printf(TEXT("Steepest 4-neighbor step after thermal: %.3f m (talus %.3f m)"), Steepest, MaxDiff));
 	TestTrue(TEXT("No 4-neighbor step steeper than talus (+5%)"), Steepest <= MaxDiff * 1.05f);
+	TestTrue(TEXT("Not flattened past the talus angle (steepest step >= 95% of tan(talus)). Did you use tan()?"), Steepest >= MaxDiff * 0.95f);
 	return true;
 }
 
