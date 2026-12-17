@@ -1,7 +1,5 @@
 #include "WorldGenAnalysis.h"
 
-#include "JsonUtils/RapidJsonUtils.h"
-
 void FWorldGenAnalysis::ComputeSlope(const FWorldGenHeightfield& Height, float MetersPerVertex, FWorldGenHeightfield& OutSlopeDegrees)
 {
 	OutSlopeDegrees.Init(Height.SizeX, Height.SizeY);
@@ -90,7 +88,6 @@ void FWorldGenAnalysis::ComputeFlow(const FWorldGenHeightfield& Height, FWorldGe
 
 void FWorldGenAnalysis::BoxBlur(FWorldGenHeightfield& Field, int32 Radius)
 {
-	// TODO(우석) #3
 	FWorldGenHeightfield temp = Field;
 	for (int y = 0; y < Field.SizeY; y++)
 	{
