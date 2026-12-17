@@ -28,12 +28,15 @@ float FWorldGenTerrain::SampleHeight(const FWorldGenNoise& Noise, const FWorldGe
 	float Y = YMeters / Settings.FeatureSizeMeters;
 	float warpStrength = Settings.WarpStrengthMeters / Settings.FeatureSizeMeters;
 	FWorldGenFBmParams Params;
+	Params.Gain = Settings.Gain;
+	Params.Lacunarity = Settings.Lacunarity;
+	Params.Octaves = Settings.Octaves;
 	
 	Noise.Warp(X, Y, warpStrength, Params);
 	float fbm = Noise.FBm(X, Y, Params);
 	float ridged = Noise.Ridged(X, Y, Params);
 	
-	float clampFbm = fbm / (1.414f + 0.5f);
+	float clampFbm = fbm / 1.414f + 0.5f;
 	float blend = FMath::Lerp(clampFbm, ridged, Settings.RidgedBlend);
 	
 	float clampBlend = FMath::Clamp(blend, 0.f, 1.f);

@@ -7,7 +7,7 @@ void FWorldGenErosion::ApplyThermal(FWorldGenHeightfield& Field, const FWorldGen
 {
 	TArray<float> d;
 	d.Init(0, Field.SizeX * Field.SizeY);
-	float anchor = FMath::DegreesToRadians(Settings.TalusAngleDegrees) * MetersPerVertex;
+	float anchor = FMath::Tan(FMath::DegreesToRadians(Settings.TalusAngleDegrees)) * MetersPerVertex;
 	for (int i = 0; i < Settings.Iterations; i++)
 	{
 		for (int y = 0; y < Field.SizeY; y++)
@@ -129,13 +129,13 @@ void FWorldGenErosion::ApplyHydraulic(FWorldGenHeightfield& Field, const FWorldG
 			float H01 = Field.Get(X0, Y0 + 1);
 			float H11 = Field.Get(X0 + 1, Y0 + 1);
 			
-			float top = FMath::Lerp(H00, H10, tx);
-			float bottom = FMath::Lerp(H01, H11, ty);
-	
-			float nh = FMath::Lerp(top, bottom, ty);
+			float nh;
+			FVector2f ng;
+			HeightAndGradient(Field, nx, ny, nh, ng);
+			
 			float dh = nh - height;
 		
-			cap = FMath::Max(-dh * Settings.InitialSpeed * speed * water, Settings.MinSedimentCapacity);
+			cap = FMath::Max(-dh * Settings.SedimentCapacityFactor * speed * water, Settings.MinSedimentCapacity);
 		
 			if (dh > 0)
 			{
