@@ -4,6 +4,8 @@
 #include "Engine/DataAsset.h"
 #include "WorldGenSettings.generated.h"
 
+class UWorldGenBiomeSet;
+
 /** Noise terrain shape. Distances are in meters. */
 USTRUCT(BlueprintType)
 struct FWorldGenTerrainSettings
@@ -148,6 +150,22 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Erosion")
 	FWorldGenHydraulicSettings Hydraulic;
+
+	/** Biome rule table (M3). Create one: Content Browser > Miscellaneous > Data Asset > WorldGenBiomeSet. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
+	TObjectPtr<UWorldGenBiomeSet> BiomeSet;
+
+	/** How far (in cells) river water soaks into the ground around it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome", meta = (ClampMin = "0", ClampMax = "64"))
+	int32 MoistureBlurRadius = 8;
+
+	/** Temperature at height 0 m. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
+	float SeaLevelTemperatureC = 3.f;
+
+	/** Degrees lost per 1000 m of climbing. Real air: about 6.5. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome", meta = (ClampMin = "0"))
+	float LapseRateCPer1000m = 6.5f;
 
 	float GetWorldSizeMeters() const { return (HeightmapResolution - 1) * MetersPerVertex; }
 };

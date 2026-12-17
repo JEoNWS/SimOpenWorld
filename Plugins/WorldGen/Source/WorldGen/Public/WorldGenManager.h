@@ -12,7 +12,8 @@ class UWorldGenSettings;
  * (no runtime generation).
  *
  * M2: Terrain (noise) -> Thermal erosion -> Hydraulic erosion.
- * Later milestones add: Biome (M3), Scatter via PCG (M4), Roads + Landmarks (M5).
+ * M3: Slope, Flow, Moisture, Temperature -> Biome map.
+ * Later milestones add: Scatter via PCG (M4), Roads + Landmarks (M5).
  */
 UCLASS()
 class WORLDGEN_API AWorldGenManager : public AActor
@@ -33,8 +34,18 @@ public:
 	UFUNCTION(CallInEditor, Category = "WorldGen")
 	void ExportHeightmap();
 
+	/** Writes every M3 map as a PNG in Saved/WorldGen/Debug_<Seed>/ (Slope, Flow, Moisture, Temperature, Biome). */
+	UFUNCTION(CallInEditor, Category = "WorldGen")
+	void ExportDebugMaps();
+
 private:
 	void LogStageSeeds() const;
+	void RunBiomeStage();
 
 	FWorldGenHeightfield Heightfield;
+	FWorldGenHeightfield SlopeMap;
+	FWorldGenHeightfield FlowMap;
+	FWorldGenHeightfield MoistureMap;
+	FWorldGenHeightfield TemperatureMap;
+	TArray<uint8> BiomeMap;
 };
