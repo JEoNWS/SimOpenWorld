@@ -11,8 +11,8 @@ class UWorldGenSettings;
  * Entry point placed in the level. Runs the pipeline in the editor; results are saved with the level
  * (no runtime generation).
  *
- * M1 only checks the plumbing: seeds per stage and a placeholder heightmap export.
- * Later milestones add: Terrain (M2), Biome (M3), Scatter via PCG (M4), Roads + Landmarks (M5).
+ * M2: Terrain (noise) -> Thermal erosion -> Hydraulic erosion.
+ * Later milestones add: Biome (M3), Scatter via PCG (M4), Roads + Landmarks (M5).
  */
 UCLASS()
 class WORLDGEN_API AWorldGenManager : public AActor
@@ -29,7 +29,7 @@ public:
 	UFUNCTION(CallInEditor, Category = "WorldGen")
 	void Generate();
 
-	/** Writes the last heightfield to Saved/WorldGen/Height_<Seed>.r16 for Landscape import. */
+	/** Writes Saved/WorldGen/Height_<Seed>.r16 for Landscape import, plus a .png preview. */
 	UFUNCTION(CallInEditor, Category = "WorldGen")
 	void ExportHeightmap();
 

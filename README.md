@@ -4,7 +4,7 @@
 
 | 단계 | 내용 | 상태 |
 |---|---|---|
-| 1 | 절차적 월드 생성 (WorldGen 플러그인) | 진행 중 (M1) |
+| 1 | 절차적 월드 생성 (WorldGen 플러그인) | 진행 중 (M2) |
 | 2 | 코어 플레이어 | 예정 |
 | 3 | RPG 시스템 | 예정 |
 | 4 | 통합 오픈월드 데모 | 예정 |
@@ -49,18 +49,21 @@ Plugins/WorldGen/
 
 ## 빌드와 실행
 
-1. `SimOpenWorld.uproject` 우클릭 → **Generate Visual Studio project files**
-2. `SimOpenWorld.sln`을 열고 **Development Editor / Win64**로 빌드
-3. 에디터에서 콘텐츠 브라우저 → Miscellaneous → Data Asset → `WorldGenSettings` 생성
+1. Rider로 `SimOpenWorld.uproject`를 엽니다. (Visual Studio라면 uproject 우클릭 → Generate Visual Studio project files)
+2. 실행 설정 `SimOpenWorld` / `Development Editor` / `Win64` → ▶ Run
+3. 에디터에서 콘텐츠 브라우저 → Miscellaneous → Data Asset → `WorldGenSettings` 생성 (저장소에는 `Content/DA_WorldGen`이 있음)
 4. 레벨에 `WorldGenManager`를 놓고 Settings에 지정 → Details 패널의 **Generate**, **Export Heightmap**
-5. `Saved/WorldGen/Height_<Seed>.r16`을 Landscape 모드 → Import from File로 불러오기
-6. 테스트: Tools → Session Frontend → Automation → `WorldGen`
+5. `Saved/WorldGen/Height_<Seed>.png`로 바로 확인하거나, `.r16`을 Landscape 모드 → New → Import from File로 불러오기
+6. 테스트: Tools → Test Automation → `WorldGen`
+
+C++ 파일을 새로 추가했을 때는 에디터를 닫고 전체 빌드하세요. 기존 파일 수정은 Live Coding(`Ctrl+Alt+F11`)으로 충분합니다.
 
 ## 공부 노트
 
 마일스톤마다 `docs/study/`에 "왜 이렇게 설계했는지"와 관련 언리얼 개념, 직접 해볼 과제를 정리합니다.
 
 - [M1: 프로젝트 뼈대](docs/study/M1.md)
+- [M2 과제: 노이즈 지형과 침식](docs/study/M2.md) (우석님이 직접 구현)
 
 ## Git LFS
 

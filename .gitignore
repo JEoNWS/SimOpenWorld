@@ -22,3 +22,4 @@ Plugins/*/Intermediate/
 
 # Rider / misc
 *.DotSettings.user
+.serena/
