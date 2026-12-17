@@ -25,30 +25,28 @@ void FWorldGenBiomeMap::Classify(const TArray<FWorldGenBiomeRule>& Rules,
 	{
 		for (int x = 0; x < Height.SizeX; x++)
 		{
-			TArray<int> matches;
+			bool isFound = false;
+			int maxPriority;
+			int index = 0;
 			for (int i = 0; i < Rules.Num(); i++)
 			{
 				if (Matches(Rules[i], Height.Get(x, y), Slope.Get(x, y), Moisture.Get(x, y), Temperature.Get(x, y)))
-					matches.Add(i);
-			}
-
-			if (matches.Num() == 0)
-				OutBiome[Height.Index(x, y)] = 0;
-			else
-			{
-				int maxPriority = -1;
-				int index = 0;
-				for (int i = 0; i < matches.Num(); i++)
 				{
-					if (Rules[matches[i]].Priority > maxPriority)
+					if (!isFound)
 					{
-						maxPriority = Rules[matches[i]].Priority;
+						maxPriority = Rules[i].Priority;
+						index = i;
+						isFound = true;
+					}
+					else if (maxPriority < Rules[i].Priority)
+					{
+						maxPriority = Rules[i].Priority;
 						index = i;
 					}
 				}
-
-				OutBiome[Height.Index(x,y)] = matches[index];
 			}
+
+			OutBiome[Height.Index(x,y)] = index;
 		}
 	}
 }
