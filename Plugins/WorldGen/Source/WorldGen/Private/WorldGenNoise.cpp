@@ -81,14 +81,16 @@ float FWorldGenNoise::Ridged(float X, float Y, const FWorldGenFBmParams& Params)
 	float amplitude = 1.0f;
 	float sum = 0.0f;
 	float amplitudeSum = 0.0f;
+	float weight = 1.0f;
 	
 	for (int i = 0; i < Params.Octaves; i++)
 	{
-		float x = 1 - FMath::Abs(Perlin(X * frequency, Y * frequency));
-		sum += x * x * amplitude;
+		float signal = 1 - FMath::Abs(Perlin(X * frequency, Y * frequency)) * weight;
+		sum += signal * signal * amplitude;
 		amplitudeSum += amplitude;
 		frequency *= Params.Lacunarity;
 		amplitude *= Params.Gain;
+		weight = signal;
 	}
 	
 	return sum / amplitudeSum;
