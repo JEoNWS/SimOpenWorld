@@ -8,8 +8,33 @@
 #include "WorldGenBiomeMap.h"
 #include "WorldGenBiomeSet.h"
 #include "WorldGenDebugImage.h"
+#include "WorldGenScatter.h"
+#include "WorldGenScatterSet.h"
 #include "Components/SceneComponent.h"
 #include "Misc/Paths.h"
+
+namespace
+{
+	// Editor-only convenience: the PCG nodes have no reference to the manager, so they use the last one that generated.
+	TWeakObjectPtr<AWorldGenManager> GLastGenerated;
+}
+
+AWorldGenManager* AWorldGenManager::GetLastGenerated()
+{
+	return GLastGenerated.Get();
+}
+
+bool AWorldGenManager::HasScatterData() const
+{
+	return Settings && Settings->ScatterSet && Heightfield.IsValid()
+		&& BiomeMap.Num() == Heightfield.Heights.Num()
+		&& EntryBiomes.Num() == Settings->ScatterSet->Entries.Num();
+}
+
+const FWorldGenHeightfield* AWorldGenManager::GetBiomeWeight(int32 Biome) const
+{
+	return BiomeWeights.IsValidIndex(Biome) && BiomeWeights[Biome].IsValid() ? &BiomeWeights[Biome] : nullptr;
+}
 
 AWorldGenManager::AWorldGenManager()
 {
@@ -60,6 +85,45 @@ void AWorldGenManager::Generate()
 	}
 
 	RunBiomeStage();
+	RunScatterPrep();
+	GLastGenerated = this;
+}
+
+void AWorldGenManager::RunScatterPrep()
+{
+	BiomeWeights.Reset();
+	EntryBiomes.Reset();
+	ScatterSeed = FWorldGenRandom::DeriveStageSeed(Settings->WorldSeed, EWorldGenStage::Scatter);
+
+	if (!Settings->ScatterSet || !Settings->BiomeSet || BiomeMap.Num() != Heightfield.Heights.Num())
+	{
+		UE_LOG(LogWorldGen, Warning, TEXT("WorldGen: no ScatterSet (or no biome map), the PCG scatter nodes will output nothing."));
+		return;
+	}
+
+	const double T0 = FPlatformTime::Seconds();
+	const TArray<FWorldGenBiomeRule>& Rules = Settings->BiomeSet->Biomes;
+	const TArray<FWorldGenScatterEntry>& Entries = Settings->ScatterSet->Entries;
+	EntryBiomes = FWorldGenScatter::ResolveBiomeIndices(Entries, Rules);
+
+	BiomeWeights.SetNum(Rules.Num());
+	for (int32 i = 0; i < Entries.Num(); ++i)
+	{
+		const int32 B = EntryBiomes[i];
+		if (B == INDEX_NONE)
+		{
+			UE_LOG(LogWorldGen, Warning, TEXT("  Scatter entry %d '%s': no biome named '%s', skipped."),
+				i, *Entries[i].Name.ToString(), *Entries[i].Biome.ToString());
+			continue;
+		}
+		if (!BiomeWeights[B].IsValid())
+		{
+			FWorldGenScatter::ComputeBiomeWeight(BiomeMap, Heightfield.SizeX, Heightfield.SizeY, static_cast<uint8>(B),
+				Settings->ScatterSet->EdgeFadeCells, BiomeWeights[B]);
+		}
+	}
+	UE_LOG(LogWorldGen, Log, TEXT("WorldGen: scatter prep %.2fs (seed %d). Now regenerate the PCG volume."),
+		FPlatformTime::Seconds() - T0, ScatterSeed);
 }
 
 void AWorldGenManager::RunBiomeStage()
@@ -140,6 +204,19 @@ void AWorldGenManager::ExportDebugMaps()
 			Pixels[i] = Rules.IsValidIndex(BiomeMap[i]) ? Rules[BiomeMap[i]].DebugColor : FColor::Magenta;
 		}
 		FWorldGenDebugImage::SaveColor(Heightfield.SizeX, Heightfield.SizeY, Pixels, Dir / TEXT("5_Biome.png"));
+	}
+
+	// M4: one weight map per biome that has scatter entries. White = deep inside, black = border or other biome.
+	if (Settings->BiomeSet)
+	{
+		for (int32 B = 0; B < BiomeWeights.Num(); ++B)
+		{
+			if (BiomeWeights[B].IsValid() && Settings->BiomeSet->Biomes.IsValidIndex(B))
+			{
+				FWorldGenDebugImage::SaveGray(BiomeWeights[B],
+					Dir / FString::Printf(TEXT("6_Weight_%s.png"), *Settings->BiomeSet->Biomes[B].Name.ToString()), 0.f, 1.f);
+			}
+		}
 	}
 
 	UE_LOG(LogWorldGen, Log, TEXT("WorldGen: debug maps in %s"), *Dir);

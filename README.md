@@ -4,7 +4,7 @@
 
 | 단계 | 내용 | 상태 |
 |---|---|---|
-| 1 | 절차적 월드 생성 (WorldGen 플러그인) | 진행 중 (M3) |
+| 1 | 절차적 월드 생성 (WorldGen 플러그인) | 진행 중 (M4) |
 | 2 | 코어 플레이어 | 예정 |
 | 3 | RPG 시스템 | 예정 |
 | 4 | 통합 오픈월드 데모 | 예정 |
@@ -43,6 +43,9 @@ Plugins/WorldGen/
     Public/WorldGenHeightfield.h  높이 그리드, .r16 내보내기
     Public/WorldGenSettings.h     월드 설정 DataAsset
     Public/WorldGenManager.h      레벨에 두는 생성 액터
+    Public/WorldGenScatter.h      산포 규칙 (M4)
+    Public/WorldGenScatterSet.h   산포 규칙 DataAsset (M4)
+    Private/WorldGenPCGNodes.*    커스텀 PCG 노드: WorldGen Biome Sample, WorldGen Scatter (M4)
     Private/Tests/                자동화 테스트
   Source/WorldGenEditor/        에디터 툴 모듈 (M6)
 ```
@@ -65,6 +68,7 @@ C++ 파일을 새로 추가했을 때는 에디터를 닫고 전체 빌드하세
 - [M1: 프로젝트 뼈대](docs/study/M1.md)
 - [M2 과제: 노이즈 지형과 침식](docs/study/M2.md) (우석님이 직접 구현)
 - [M3 과제: 바이옴](docs/study/M3.md) (우석님이 직접 구현, 단계별 그림 확인)
+- [M4 과제: 산포](docs/study/M4.md) (우석님이 직접 구현, 커스텀 PCG 노드와 샘플 → 확장)
 
 ## Git LFS
 
