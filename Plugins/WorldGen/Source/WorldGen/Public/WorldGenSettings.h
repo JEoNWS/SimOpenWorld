@@ -5,6 +5,7 @@
 #include "WorldGenSettings.generated.h"
 
 class UWorldGenBiomeSet;
+class UWorldGenScatterSet;
 
 /** Noise terrain shape. Distances are in meters. */
 USTRUCT(BlueprintType)
@@ -166,6 +167,10 @@ public:
 	/** Degrees lost per 1000 m of climbing. Real air: about 6.5. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome", meta = (ClampMin = "0"))
 	float LapseRateCPer1000m = 6.5f;
+
+	/** Scatter rule table (M4). Create one: Content Browser > Miscellaneous > Data Asset > WorldGenScatterSet. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Scatter")
+	TObjectPtr<UWorldGenScatterSet> ScatterSet;
 
 	float GetWorldSizeMeters() const { return (HeightmapResolution - 1) * MetersPerVertex; }
 };
